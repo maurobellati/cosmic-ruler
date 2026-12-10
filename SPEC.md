@@ -16,7 +16,8 @@ Example: if 1 nm became 1 mm, a 3 cm chip would be 30 km wide.
 - Opens with a double click (`file://`). So no ES modules: use classic `<script>` tags.
 - Works well on a phone. Phone use needs static hosting (for example GitHub Pages),
   because mobile browsers do not run local HTML files reliably.
-- UI text is in Italian.
+- UI text is in Italian. All text lives in a message pack per language, so that other
+  languages can be added later without changes to data or logic.
 
 ## Architecture
 
@@ -25,10 +26,11 @@ added later without changes to the core.
 
 | File        | Contents                                                        |
 |-------------|-----------------------------------------------------------------|
-| `data.js`   | Catalogue, everyday references, bands. Data only, no logic.     |
+| `data.js`   | Catalogue, everyday references, units, bands, presets. Numbers and ids only. |
+| `i18n.js`   | Message packs: every text shown to the user, per language.      |
 | `core.js`   | Scale, unit choice, number formatting and parsing, comparisons. No DOM. |
 | `ui.js`     | DOM, events, `localStorage`.                                    |
-| `index.html`| Markup and styles. Loads the three scripts in order.            |
+| `index.html`| Markup and styles. Loads the scripts in order.            |
 
 `core.js` also runs in Node, so that tests run without a browser.
 
@@ -46,7 +48,7 @@ added later without changes to the core.
 ### User entries
 
 - The user can add, edit and delete their own entries. Built-in entries are read-only.
-- Units for input: from nm to light years.
+- Units for input: from pm to light years, plus the astronomical unit.
 - User entries are saved in `localStorage`.
 
 ## Scale
@@ -62,7 +64,8 @@ The page always shows:
 - the factor in words: "1 milione di volte più grande", "1000 volte più piccolo";
 - an example: "1 nm diventa 1 mm".
 
-Words for the factor go up to "mille miliardi". Above that, use "1 seguito da N zeri".
+Words for the factor go up to thousands of billions ("9.990 miliardi"). Above that, use
+"1 seguito da N zeri".
 
 ### Presets
 
