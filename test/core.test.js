@@ -36,6 +36,7 @@ test('Earth = apple', () => {
 test('lengths use readable units and Italian format', () => {
   assert.equal(text.length(1e-3), '1 mm');
   assert.equal(text.length(0.5), '50 cm');
+  assert.equal(text.length(0.9999999), '1 m');
   assert.equal(text.length(1.2742e7), '12.700 km');
   assert.equal(text.length(1.496e11), '150 milioni di km');
   assert.equal(text.length(item('proxima').m), '4,25 anni luce');

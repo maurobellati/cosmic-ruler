@@ -72,6 +72,7 @@ const CosmicCore = (() => {
 
   // The largest automatic unit not larger than the size. Light years from 0,1 ly.
   function unitFor(m, units) {
+    m = Number(m.toPrecision(3)); // 0,9999999 m is shown as 1 m, not 100 cm.
     const auto = units.filter((u) => u.auto).sort((a, b) => a.m - b.m);
     const largest = auto[auto.length - 1];
     if (m >= largest.m / 10) return largest;
