@@ -74,6 +74,13 @@ Words for the factor go up to thousands of billions ("9.990 miliardi"). Above th
 - "La Terra è una mela": Earth = 8 cm.
 - "Dimensioni reali": factor 1.
 
+### Link to a scale
+
+The URL hash holds the anchor, so that a link opens the page with the same sentence:
+`#from=sun&to=1m`, `#from=1nm&to=1mm`. Parameter names are language-neutral. A user entry
+is written as its size, because other browsers do not have it. A hash the page cannot read
+gives real sizes.
+
 ## Bands
 
 A band is a range of sizes with a label and a colour. Bands are nested and configurable
@@ -127,5 +134,4 @@ These are automated tests on `core.js`.
 
 ## Later ideas
 
-- Scale factor in the URL (`#f=...`), to share a link to a scale.
 - A zoomable visual view on top of `core.js`.
