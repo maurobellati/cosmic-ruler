@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Righello cosmico</title>
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --text: #1c1c1e;
+    --muted: #6b6b70;
+    --line: #e2e2e0;
+    --accent: #2f5bd3;
+    --accent-text: #ffffff;
+    --tint: 10%;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141416;
+      --surface: #1e1e21;
+      --text: #ececec;
+      --muted: #9a9aa0;
+      --line: #313135;
+      --accent: #7c9cff;
+      --accent-text: #0d0d10;
+      --tint: 14%;
+      color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main, header { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 24px; }
+  h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  h2 { font-size: 1.15rem; margin: 0 0 12px; }
+  .subtitle { margin: 0 0 16px; color: var(--muted); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  /* Factor and steps stay visible while scrolling the table. */
+  .scale-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg);
+    padding: 8px 0;
+  }
+  .scale-bar .card { margin: 0; }
+  .factor { font-size: 1.25rem; font-weight: 650; margin: 0; }
+  .example { margin: 2px 0 12px; color: var(--muted); }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  button, input, select {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button.link { border: none; background: none; padding: 2px 4px; min-height: 0; color: var(--accent); }
+  input, select {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 6px 8px;
+    min-height: 36px;
+    max-width: 100%;
+  }
+  input[aria-invalid="true"] { border-color: #d64545; outline-color: #d64545; }
+  .num { width: 7em; }
+
+  .anchor { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; }
+  .anchor .group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .anchor .were { white-space: nowrap; }
+  .anchor select#anchor-source { max-width: 16em; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .presets-label { color: var(--muted); margin: 0 0 6px; font-size: .9rem; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .filters input { flex: 1 1 14em; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: .85rem; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr.tinted td { background: color-mix(in srgb, var(--band) var(--tint), transparent); }
+  tr.tinted td:first-child { box-shadow: inset 4px 0 0 var(--band); }
+  .name { font-weight: 600; }
+  .measure { color: var(--muted); font-size: .85rem; }
+  .scaled { font-weight: 600; }
+  .band { display: inline-flex; align-items: center; gap: 4px; font-size: .8rem; color: var(--muted); }
+  .band::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--band, #3a9a5b); }
+  .row-actions { margin-top: 2px; }
+  .empty { color: var(--muted); }
+
+  .entry-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(10em, 1fr)); gap: 8px; align-items: end; }
+  .entry-form label { display: flex; flex-direction: column; gap: 2px; font-size: .85rem; color: var(--muted); }
+  .entry-form label input, .entry-form label select { color: var(--text); font-size: 1rem; }
+  .entry-form .buttons { display: flex; gap: 6px; }
+  .hint { color: var(--muted); font-size: .85rem; margin: 8px 0 0; }
+
+  /* Phone: rows become cards. */
+  @media (max-width: 640px) {
+    thead { display: none; }
+    table, tbody, tr, td { display: block; }
+    tr { border-bottom: 1px solid var(--line); padding: 6px 0; }
+    tr.tinted { box-shadow: inset 4px 0 0 var(--band); background: color-mix(in srgb, var(--band) var(--tint), transparent); }
+    tr.tinted td { background: none; box-shadow: none !important; }
+    td { border: none; padding: 2px 12px; }
+    td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); font-size: .85rem; }
+    .factor { font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 data-i18n="ui.title"></h1>
+  <p class="subtitle" id="subtitle"></p>
+</header>
+
+<main>
+  <section class="scale-bar" aria-labelledby="factor">
+    <div class="card">
+      <p class="factor" id="factor" aria-live="polite"></p>
+      <p class="example" id="example"></p>
+      <div class="steps" role="group" data-i18n-aria="ui.steps">
+        <button type="button" data-step="0.001">÷1000</button>
+        <button type="button" data-step="0.01">÷100</button>
+        <button type="button" data-step="0.1">÷10</button>
+        <button type="button" data-step="10">×10</button>
+        <button type="button" data-step="100">×100</button>
+        <button type="button" data-step="1000">×1000</button>
+        <button type="button" id="reset" data-i18n="ui.reset"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <form class="anchor" id="anchor" onsubmit="return false">
+      <span data-i18n="ui.anchorIf"></span>
+      <select id="anchor-source"></select>
+      <span class="group" id="anchor-custom">
+        <input class="num" id="anchor-from-value" inputmode="decimal" autocomplete="off">
+        <select id="anchor-from-unit"></select>
+      </span>
+      <span class="group">
+        <span class="were" data-i18n="ui.anchorWere"></span>
+        <input class="num" id="anchor-to-value" inputmode="decimal" autocomplete="off">
+        <select id="anchor-to-unit"></select>
+      </span>
+    </form>
+    <p class="presets-label" data-i18n="ui.presets"></p>
+    <div class="presets" id="presets"></div>
+  </section>
+
+  <section class="card">
+    <div class="filters">
+      <input type="search" id="search" data-i18n-placeholder="ui.search" data-i18n-aria="ui.search">
+      <select id="category" data-i18n-aria="ui.category"></select>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th data-i18n="ui.colObject"></th>
+          <th data-i18n="ui.colReal"></th>
+          <th data-i18n="ui.colScaled"></th>
+          <th data-i18n="ui.colCompare"></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="empty" id="empty" data-i18n="ui.empty" hidden></p>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="ui.mine"></h2>
+    <form class="entry-form" id="entry-form" novalidate>
+      <label><span data-i18n="ui.name"></span><input id="entry-name" required autocomplete="off"></label>
+      <label><span data-i18n="ui.value"></span><input id="entry-value" inputmode="decimal" required autocomplete="off"></label>
+      <label><span data-i18n="ui.unit"></span><select id="entry-unit"></select></label>
+      <label><span data-i18n="ui.kind"></span><select id="entry-kind"></select></label>
+      <label><span data-i18n="ui.category"></span><select id="entry-category"></select></label>
+      <div class="buttons">
+        <button type="submit" class="primary" id="entry-submit" data-i18n="ui.add"></button>
+        <button type="button" id="entry-cancel" data-i18n="ui.cancel" hidden></button>
+      </div>
+    </form>
+    <p class="hint" data-i18n="ui.mineHint"></p>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script src="i18n.js"></script>
+<script src="core.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
