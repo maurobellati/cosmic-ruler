@@ -81,6 +81,38 @@ const CosmicCore = (() => {
     return chosen;
   }
 
+  // --- URL hash: "from=sun&to=1m" or "from=1nm&to=1mm". Language-neutral. ---
+
+  function measureToken(m, units) {
+    const unit = unitFor(m, units);
+    return `${Number((m / unit.m).toPrecision(6))}${unit.id}`;
+  }
+
+  function parseMeasureToken(token, units) {
+    const match = /^([0-9.e+-]+)([a-z]+)$/.exec(token || '');
+    if (!match) return null;
+    const value = Number(match[1]);
+    if (!(value > 0) || !units.some((u) => u.id === match[2])) return null;
+    return { value, unit: match[2] };
+  }
+
+  // anchor: { item, toM } or { fromM, toM }.
+  function encodeHash(anchor, units) {
+    const from = anchor.item ?? measureToken(anchor.fromM, units);
+    return `from=${encodeURIComponent(from)}&to=${measureToken(anchor.toM, units)}`;
+  }
+
+  // Returns { from: { item } | { value, unit }, to: { value, unit } }, or null.
+  function decodeHash(hash, units, itemIds) {
+    const params = new URLSearchParams(String(hash).replace(/^#/, ''));
+    const to = parseMeasureToken(params.get('to'), units);
+    const fromText = params.get('from');
+    if (!to || !fromText) return null;
+    if (itemIds.includes(fromText)) return { from: { item: fromText }, to };
+    const from = parseMeasureToken(fromText, units);
+    return from ? { from, to } : null;
+  }
+
   // Text, for one message pack.
   function createText(pack, data) {
     const number = new Intl.NumberFormat(pack.locale, {
@@ -161,7 +193,8 @@ const CosmicCore = (() => {
   }
 
   return {
-    toMeters, snap, factorFromAnchor, bandOf, compare, scaleItems, parseNumber, unitFor, createText,
+    toMeters, snap, factorFromAnchor, bandOf, compare, scaleItems, parseNumber, unitFor,
+    encodeHash, decodeHash, createText,
   };
 })();
 

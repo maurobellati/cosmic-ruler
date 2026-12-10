@@ -121,3 +121,35 @@ test('input values read back', () => {
     near(core.toMeters(core.parseNumber(value), unit, DATA.units), Number(m.toPrecision(3)), 1e-9);
   }
 });
+
+test('URL hash', () => {
+  const ids = DATA.catalogue.map((i) => i.id);
+  const units = DATA.units;
+  assert.equal(core.encodeHash({ item: 'sun', toM: 1 }, units), 'from=sun&to=1m');
+  assert.equal(core.encodeHash({ fromM: 1e-9, toM: 1e-3 }, units), 'from=1nm&to=1mm');
+  assert.equal(core.encodeHash({ fromM: 1.8, toM: 45000000 }, units), 'from=1.8m&to=45000km');
+
+  assert.deepEqual(core.decodeHash('#from=sun&to=1m', units, ids), {
+    from: { item: 'sun' },
+    to: { value: 1, unit: 'm' },
+  });
+  assert.deepEqual(core.decodeHash('from=1nm&to=2.5cm', units, ids), {
+    from: { value: 1, unit: 'nm' },
+    to: { value: 2.5, unit: 'cm' },
+  });
+  for (const bad of ['', '#', 'from=sun', 'from=pluto&to=1m', 'from=1xx&to=1m', 'from=0m&to=1m', 'from=sun&to=-1m']) {
+    assert.equal(core.decodeHash(bad, units, ids), null, bad);
+  }
+});
+
+test('URL hash round trip keeps the factor', () => {
+  const ids = DATA.catalogue.map((i) => i.id);
+  const fromM = 7.3e-15;
+  const toM = 0.123456;
+  const decoded = core.decodeHash(core.encodeHash({ fromM, toM }, DATA.units), DATA.units, ids);
+  const f = core.factorFromAnchor(
+    core.toMeters(decoded.from.value, decoded.from.unit, DATA.units),
+    core.toMeters(decoded.to.value, decoded.to.unit, DATA.units),
+  );
+  near(f, toM / fromM, 1e-5);
+});
