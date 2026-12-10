@@ -150,20 +150,60 @@
     render();
   }
 
-  function applyPreset(preset) {
-    if (preset.factor) return setFactor(preset.factor);
-    if (preset.from.item) {
-      $('anchor-source').value = preset.from.item;
+  function fillMeasure(valueInput, unitSelect, { value, unit }) {
+    const shown = text.forInput(CosmicCore.toMeters(value, unit, DATA.units), unit);
+    valueInput.value = shown.value;
+    valueInput.setAttribute('aria-invalid', 'false');
+    unitSelect.value = shown.unit;
+  }
+
+  // anchor: { from: { item } | { value, unit }, to: { value, unit } }, as in presets.
+  function applyAnchor(anchor) {
+    if (anchor.from.item) {
+      $('anchor-source').value = anchor.from.item;
       showSourceSize();
     } else {
       $('anchor-source').value = CUSTOM;
-      $('anchor-from-value').value = String(preset.from.value);
-      $('anchor-from-unit').value = preset.from.unit;
-      $('anchor-from-value').setAttribute('aria-invalid', 'false');
+      fillMeasure($('anchor-from-value'), $('anchor-from-unit'), anchor.from);
     }
-    $('anchor-to-value').value = String(preset.to.value);
-    $('anchor-to-unit').value = preset.to.unit;
+    fillMeasure($('anchor-to-value'), $('anchor-to-unit'), anchor.to);
     onAnchorTarget();
+  }
+
+  function applyPreset(preset) {
+    if (preset.factor) setFactor(preset.factor);
+    else applyAnchor(preset);
+  }
+
+  // --- URL hash ------------------------------------------------------------
+
+  const builtinIds = DATA.catalogue.map((i) => i.id);
+
+  function readHash() {
+    return CosmicCore.decodeHash(location.hash, DATA.units, builtinIds);
+  }
+
+  // User entries are not in other browsers: the hash holds their size, not their id.
+  function writeHash() {
+    let hash = '';
+    const fromM = anchorFromMeters();
+    if (state.factor !== 1) {
+      if (fromM === null) return; // The user is still typing: keep the last hash.
+      const source = $('anchor-source').value;
+      const toM = fromM * state.factor;
+      hash = CosmicCore.encodeHash(builtinIds.includes(source) ? { item: source, toM } : { fromM, toM }, DATA.units);
+    }
+    try {
+      history.replaceState(null, '', hash ? `#${hash}` : location.pathname + location.search);
+    } catch {
+      // Some browsers refuse replaceState on file://. The page works without the hash.
+    }
+  }
+
+  function onHashChange() {
+    const anchor = readHash();
+    if (anchor) applyAnchor(anchor);
+    else setFactor(1);
   }
 
   // --- Table ---------------------------------------------------------------
@@ -234,6 +274,7 @@
     $('factor').textContent = text.factor(state.factor);
     $('example').textContent = text.example(state.factor) ?? '';
     renderRows();
+    writeHash();
   }
 
   // --- User entries --------------------------------------------------------
@@ -357,8 +398,12 @@
     $('entry-form').addEventListener('submit', submitEntry);
     $('entry-cancel').addEventListener('click', resetForm);
 
+    window.addEventListener('hashchange', onHashChange);
+
     resetForm();
-    render();
+    const anchor = readHash();
+    if (anchor) applyAnchor(anchor);
+    else render();
   }
 
   setup();
