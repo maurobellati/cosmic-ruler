@@ -82,10 +82,19 @@
     const group = document.createElement('optgroup');
     group.label = pack.ui.anchorItems;
     const items = allItems().slice().sort((a, b) => a.m - b.m);
-    group.append(...items.map((i) => option(i.id, `${itemName(i)} (${text.length(i.m)})`)));
+    group.append(...items.map((i) => option(i.id, itemName(i))));
     select.replaceChildren(option(CUSTOM, pack.ui.anchorMeasure), group);
     select.value = findItem(current) ? current : CUSTOM;
-    $('anchor-custom').hidden = select.value !== CUSTOM;
+  }
+
+  // The measure fields show the real size of the chosen item.
+  function showSourceSize(unitId) {
+    const item = findItem($('anchor-source').value);
+    if (!item) return;
+    const { value, unit } = text.forInput(item.m, unitId);
+    $('anchor-from-value').value = value;
+    $('anchor-from-value').setAttribute('aria-invalid', 'false');
+    $('anchor-from-unit').value = unit;
   }
 
   function anchorFromMeters() {
@@ -119,7 +128,19 @@
 
   // A new source keeps the scale and shows its scaled size.
   function onAnchorSource() {
-    $('anchor-custom').hidden = $('anchor-source').value !== CUSTOM;
+    showSourceSize();
+    syncAnchorTarget();
+  }
+
+  // A typed measure is no longer the item's size.
+  function onAnchorFromValue() {
+    $('anchor-source').value = CUSTOM;
+    syncAnchorTarget();
+  }
+
+  // With an item, a new unit converts its size. With a typed measure, the number stays.
+  function onAnchorFromUnit() {
+    showSourceSize($('anchor-from-unit').value);
     syncAnchorTarget();
   }
 
@@ -133,13 +154,13 @@
     if (preset.factor) return setFactor(preset.factor);
     if (preset.from.item) {
       $('anchor-source').value = preset.from.item;
+      showSourceSize();
     } else {
       $('anchor-source').value = CUSTOM;
       $('anchor-from-value').value = String(preset.from.value);
       $('anchor-from-unit').value = preset.from.unit;
       $('anchor-from-value').setAttribute('aria-invalid', 'false');
     }
-    $('anchor-custom').hidden = $('anchor-source').value !== CUSTOM;
     $('anchor-to-value').value = String(preset.to.value);
     $('anchor-to-unit').value = preset.to.unit;
     onAnchorTarget();
@@ -272,6 +293,7 @@
   function entriesChanged() {
     saveEntries();
     fillAnchorSources();
+    showSourceSize();
     syncAnchorTarget();
     render();
   }
@@ -324,8 +346,8 @@
     $('reset').addEventListener('click', () => setFactor(1));
 
     $('anchor-source').addEventListener('change', onAnchorSource);
-    $('anchor-from-value').addEventListener('input', syncAnchorTarget);
-    $('anchor-from-unit').addEventListener('change', syncAnchorTarget);
+    $('anchor-from-value').addEventListener('input', onAnchorFromValue);
+    $('anchor-from-unit').addEventListener('change', onAnchorFromUnit);
     $('anchor-to-value').addEventListener('input', onAnchorTarget);
     $('anchor-to-unit').addEventListener('change', onAnchorTarget);
 

@@ -154,9 +154,9 @@ const CosmicCore = (() => {
       return fill(c.type === 'below' ? pack.below : pack.above, { v: plainLength(c.m) });
     }
 
-    // A size as an input value in a readable unit: { value: "28800", unit: "km" }.
-    function forInput(m) {
-      const unit = unitFor(m, data.units);
+    // A size as an input value: { value: "28800", unit: "km" }. Without a unit, a readable one.
+    function forInput(m, unitId) {
+      const unit = unitId ? unitById(data.units, unitId) : unitFor(m, data.units);
       return { value: inputNumber.format(m / unit.m), unit: unit.id };
     }
 

@@ -111,4 +111,5 @@ test('parse numbers', () => {
 test('input values', () => {
   assert.deepEqual(text.forInput(2.88e7), { value: '28800', unit: 'km' });
   assert.deepEqual(text.forInput(0.0915), { value: '9,15', unit: 'cm' });
+  assert.deepEqual(text.forInput(1.3927e9, 'm'), { value: '1390000000', unit: 'm' });
 });

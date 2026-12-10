@@ -93,6 +93,7 @@
   .anchor { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; }
   .anchor .group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .anchor .were { white-space: nowrap; }
+  .anchor .pair { display: inline-flex; gap: 6px; }
   .anchor select#anchor-source { max-width: 16em; }
   .presets { display: flex; flex-wrap: wrap; gap: 6px; }
   .presets-label { color: var(--muted); margin: 0 0 6px; font-size: .9rem; }
@@ -159,14 +160,16 @@
     <form class="anchor" id="anchor" onsubmit="return false">
       <span data-i18n="ui.anchorIf"></span>
       <select id="anchor-source"></select>
-      <span class="group" id="anchor-custom">
+      <span class="group">
         <input class="num" id="anchor-from-value" inputmode="decimal" autocomplete="off">
         <select id="anchor-from-unit"></select>
       </span>
       <span class="group">
         <span class="were" data-i18n="ui.anchorWere"></span>
-        <input class="num" id="anchor-to-value" inputmode="decimal" autocomplete="off">
-        <select id="anchor-to-unit"></select>
+        <span class="pair">
+          <input class="num" id="anchor-to-value" inputmode="decimal" autocomplete="off">
+          <select id="anchor-to-unit"></select>
+        </span>
       </span>
     </form>
     <p class="presets-label" data-i18n="ui.presets"></p>
