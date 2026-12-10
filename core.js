@@ -87,10 +87,6 @@ const CosmicCore = (() => {
       maximumSignificantDigits: 3,
       useGrouping: 'always',
     });
-    const inputNumber = new Intl.NumberFormat(pack.locale, {
-      maximumSignificantDigits: 3,
-      useGrouping: false,
-    });
     const fill = (template, vars) => template.replace(/\{(\w+)\}/g, (_, k) => vars[k]);
     const forms = (noun) => (Array.isArray(noun) ? noun : [noun, noun]);
     const outer = data.bands[data.bands.length - 1];
@@ -154,10 +150,11 @@ const CosmicCore = (() => {
       return fill(c.type === 'below' ? pack.below : pack.above, { v: plainLength(c.m) });
     }
 
-    // A size as an input value: { value: "28800", unit: "km" }. Without a unit, a readable one.
+    // A size as an input value: { value: "28.800", unit: "km" }. Without a unit, a readable one.
+    // parseNumber reads the value back.
     function forInput(m, unitId) {
       const unit = unitId ? unitById(data.units, unitId) : unitFor(m, data.units);
-      return { value: inputNumber.format(m / unit.m), unit: unit.id };
+      return { value: number.format(m / unit.m), unit: unit.id };
     }
 
     return { fill, quantity, length, factor, example, comparison, forInput };

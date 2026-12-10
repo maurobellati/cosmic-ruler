@@ -109,7 +109,15 @@ test('parse numbers', () => {
 });
 
 test('input values', () => {
-  assert.deepEqual(text.forInput(2.88e7), { value: '28800', unit: 'km' });
+  assert.deepEqual(text.forInput(2.88e7), { value: '28.800', unit: 'km' });
   assert.deepEqual(text.forInput(0.0915), { value: '9,15', unit: 'cm' });
-  assert.deepEqual(text.forInput(1.3927e9, 'm'), { value: '1390000000', unit: 'm' });
+  assert.deepEqual(text.forInput(1.3927e9, 'm'), { value: '1.390.000.000', unit: 'm' });
+  assert.deepEqual(text.forInput(2.5e-9, 'm'), { value: '0,0000000025', unit: 'm' });
+});
+
+test('input values read back', () => {
+  for (const m of [2.88e7, 0.0915, 1234.5, 2.5e-9]) {
+    const { value, unit } = text.forInput(m, 'm');
+    near(core.toMeters(core.parseNumber(value), unit, DATA.units), Number(m.toPrecision(3)), 1e-9);
+  }
 });
